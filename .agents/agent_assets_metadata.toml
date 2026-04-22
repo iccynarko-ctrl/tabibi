@@ -1,0 +1,14 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "7Fp4yNG8Z-6yMaLx_dNgq"
+uri = "file://artifacts/tabibi/assets/images/icon.png"
+type = "image"
+title = "tabibi app icon"
+
+[[generated]]
+id = "EqEyGpFswm61PkOUKJpuX"
+uri = "file://artifacts/tabibi/assets/images/splash.png"
+type = "image"
+title = "tabibi splash screen"

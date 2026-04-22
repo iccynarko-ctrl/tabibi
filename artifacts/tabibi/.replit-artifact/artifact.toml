@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "طبيبي (Tabibi)"
+version = "1.0.0"
+id = "artifacts/tabibi"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 24150
+
+[services.development]
+run = "pnpm --filter @workspace/tabibi run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tabibi", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/tabibi", "run", "serve" ]
+
+[services.env]
+PORT = "24150"
+BASE_PATH = "/"
