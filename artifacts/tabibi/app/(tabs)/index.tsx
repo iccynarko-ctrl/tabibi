@@ -18,7 +18,7 @@ import { HospitalCard } from "@/components/HospitalCard";
 import { LabCard } from "@/components/LabCard";
 import { SearchBar } from "@/components/SearchBar";
 import type { Specialty } from "@/constants/data";
-import { SPECIALTIES } from "@/constants/data";
+import { SPECIALTIES, WILAYAS } from "@/constants/data";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -32,18 +32,22 @@ export default function HomeScreen() {
   const [activeTab, setActiveTab] = useState<Tab>("doctors");
   const [search, setSearch] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [selectedWilaya, setSelectedWilaya] = useState<number | null>(null);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
-  const filteredDoctors = doctors.filter((d) =>
-    search ? d.name.toLowerCase().includes(search.toLowerCase()) || d.specialty.toLowerCase().includes(search.toLowerCase()) : true
-  );
-  const filteredHospitals = hospitals.filter((h) =>
-    search ? h.name.toLowerCase().includes(search.toLowerCase()) : true
-  );
-  const filteredLabs = labs.filter((l) =>
-    search ? l.name.toLowerCase().includes(search.toLowerCase()) : true
-  );
+  const filteredDoctors = doctors
+    .filter((d) => (search ? d.name.toLowerCase().includes(search.toLowerCase()) || d.specialty.toLowerCase().includes(search.toLowerCase()) : true))
+    .filter((d) => selectedWilaya ? d.wilayaCode === selectedWilaya : true);
+  const filteredHospitals = hospitals
+    .filter((h) => (search ? h.name.toLowerCase().includes(search.toLowerCase()) : true))
+    .filter((h) => selectedWilaya ? h.wilayaCode === selectedWilaya : true);
+  const filteredLabs = labs
+    .filter((l) => (search ? l.name.toLowerCase().includes(search.toLowerCase()) : true))
+    .filter((l) => selectedWilaya ? l.wilayaCode === selectedWilaya : true);
+
+  const wilayasWithDoctors = WILAYAS.filter((w) => doctors.some((d) => d.wilayaCode === w.code))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   function handleRefresh() {
     setRefreshing(true);
@@ -85,7 +89,11 @@ export default function HomeScreen() {
         </View>
 
         <Text style={styles.heroText}>Trouvez votre médecin</Text>
-        <Text style={styles.heroSub}>Parmi les meilleurs spécialistes près de vous</Text>
+        <Text style={styles.heroSub}>
+          {selectedWilaya
+            ? `Wilaya ${String(selectedWilaya).padStart(2, "0")} — ${WILAYAS.find((w) => w.code === selectedWilaya)?.name}`
+            : "58 wilayas · Toute l'Algérie"}
+        </Text>
 
         <View style={styles.searchContainer}>
           <SearchBar
@@ -102,6 +110,35 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />}
       >
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Wilayas</Text>
+            <Pressable onPress={() => router.push("/search")}>
+              <Text style={[styles.seeAll, { color: colors.primary }]}>Rechercher</Text>
+            </Pressable>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.wilayaRow}>
+            <Pressable
+              onPress={() => { setSelectedWilaya(null); Haptics.selectionAsync(); }}
+              style={[styles.wilayaChip, { backgroundColor: !selectedWilaya ? colors.primary : colors.card, borderColor: !selectedWilaya ? colors.primary : colors.border }]}
+            >
+              <Text style={[styles.wilayaChipText, { color: !selectedWilaya ? "#fff" : colors.foreground }]}>🇩🇿 Tous</Text>
+            </Pressable>
+            {wilayasWithDoctors.map((w) => (
+              <Pressable
+                key={w.code}
+                onPress={() => { setSelectedWilaya(selectedWilaya === w.code ? null : w.code); Haptics.selectionAsync(); }}
+                style={[styles.wilayaChip, { backgroundColor: selectedWilaya === w.code ? colors.primary : colors.card, borderColor: selectedWilaya === w.code ? colors.primary : colors.border }]}
+              >
+                <Text style={[styles.wilayaCodeLabel, { color: selectedWilaya === w.code ? "rgba(255,255,255,0.75)" : colors.mutedForeground }]}>
+                  {String(w.code).padStart(2, "0")}
+                </Text>
+                <Text style={[styles.wilayaChipText, { color: selectedWilaya === w.code ? "#fff" : colors.foreground }]}>{w.name}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Spécialités</Text>
@@ -223,4 +260,16 @@ const styles = StyleSheet.create({
     borderBottomColor: "transparent",
   },
   tabLabel: { fontSize: 13, fontWeight: "600" },
+  wilayaRow: { gap: 8, paddingRight: 4 },
+  wilayaChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  wilayaCodeLabel: { fontSize: 9, fontWeight: "700" },
+  wilayaChipText: { fontSize: 12, fontWeight: "600" },
 });

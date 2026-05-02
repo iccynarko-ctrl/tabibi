@@ -63,16 +63,23 @@ export function DoctorCard({ doctor, compact = false }: Props) {
 
         <RatingStars rating={doctor.rating} reviewCount={doctor.reviewCount} size={11} />
 
+        <View style={styles.metaItem}>
+          <Feather name="map-pin" size={11} color={colors.mutedForeground} />
+          <Text style={[styles.metaText, { color: colors.mutedForeground }]} numberOfLines={1}>
+            {doctor.city}, W.{String(doctor.wilayaCode).padStart(2, "0")} {doctor.wilaya}
+          </Text>
+        </View>
+
         <View style={styles.meta}>
           <View style={styles.metaItem}>
-            <Feather name="map-pin" size={11} color={colors.mutedForeground} />
+            <Feather name="navigation" size={11} color={colors.mutedForeground} />
             <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
               {doctor.distance < 1 ? `${(doctor.distance * 1000).toFixed(0)}m` : `${doctor.distance.toFixed(1)}km`}
             </Text>
           </View>
 
           <View style={styles.metaItem}>
-            <Feather name="clock" size={11} color={colors.mutedForeground} />
+            <Feather name="briefcase" size={11} color={colors.mutedForeground} />
             <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
               {doctor.sector === "private" ? "Privé" : "Public"}
             </Text>
